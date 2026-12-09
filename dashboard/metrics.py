@@ -521,3 +521,46 @@ def simulate(p: dict, rev_chg: float, cogs_chg: float, labor_chg: float) -> dict
     new_net = new_rev - new_cogs - new_labor - new_var - other
     return dict(rev=new_rev, net=new_net, net_pct=pct(new_net, new_rev), diff=new_net - p["NET"],
                 cogs=new_cogs, labor=new_labor)
+
+
+# ---------------------------------------------------------------------------
+# KPI metric drill-downs (Prime Cost, Gross Profit, EBITDA, expenses, net ...)
+# ---------------------------------------------------------------------------
+# key -> (title, icon, accent, components, base)
+#   components: list of (code, sign) where +1 adds to the metric and −1 subtracts
+#   base: "metric" -> share shown as % of the metric; "rev" -> % of revenue
+_COST_4_11 = [(s, 1) for s in C.EXPENSE_SECTIONS]
+METRIC_DRILLS = {
+    "PRIME": ("Առաջնային ինքնարժեք (Prime Cost)", "⚖️", "#EA580C", [("3", 1), ("5", 1)], "metric"),
+    "GP": ("Համախառն շահույթ", "📗", "#0E9F6E", [("1", 1), ("2", 1), ("3", -1)], "rev"),
+    "EBITDA": ("EBITDA", "📘", "#2563EB", [("GP", 1)] + [(s, -1) for s in C.OPEX_SECTIONS], "rev"),
+    "TOTEXP": ("Գործառնական և այլ ծախսեր (Բաժին 4–11)", "🧮", "#DC2626", _COST_4_11, "metric"),
+    "ALLCOST": ("Ընդամենը բոլոր ծախսերը (COGS + Բաժին 4–11)", "🧾", "#7F1D1D", [("3", 1)] + _COST_4_11, "metric"),
+    "NET": ("Զուտ շահույթ / վնաս", "🎯", "#10B981", [("REV", 1), ("3", -1)] + [(s, -1) for s in C.EXPENSE_SECTIONS], "rev"),
+}
+
+
+def component_label(code: str) -> str:
+    if code in C.SECTIONS:
+        return C.SECTIONS[code]["label"]
+    return C.DERIVED_LABELS.get(code, code)
+
+
+def metric_breakdown(data: PLData, brand: str, metric: str, yms, cmp_yms=None) -> pd.DataFrame:
+    """Components of a KPI with signed contribution, shares and prior-period delta."""
+    _, _, _, comps, base = METRIC_DRILLS[metric]
+    cur = pnl(data, brand, yms) or {}
+    prev = pnl(data, brand, cmp_yms) if cmp_yms else None
+    total = cur.get(metric, 0.0)
+    rev = cur.get("REV", 0.0)
+    rows = []
+    for code, sign in comps:
+        a = cur.get(code, 0.0)
+        pa = prev.get(code) if prev else None
+        if abs(a) < 0.5 and (pa is None or abs(pa) < 0.5):
+            continue
+        d, rel = delta(a, pa)
+        share = pct(a, total) if base == "metric" else pct(a, rev)
+        rows.append(dict(code=code, label=component_label(code), amount=a, sign=sign, share=share,
+                         rev_pct=pct(a, rev), prev=pa, d=d, rel=rel))
+    return pd.DataFrame(rows)
