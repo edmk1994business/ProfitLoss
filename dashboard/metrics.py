@@ -73,6 +73,7 @@ def derive(raw: dict) -> dict:
     p["EBT"] = p["EBIT"] - s["10"]
     p["TOTEXP"] = sum(s[k] for k in C.EXPENSE_SECTIONS)
     p["NET"] = p["GP"] - p["TOTEXP"]
+    p["ALLCOST"] = s["3"] + p["TOTEXP"]          # = Revenue − Net profit
     # CFO metrics
     p["PRIME"] = s["3"] + s["5"]
     rent = g("4.1")
@@ -99,6 +100,7 @@ def derive(raw: dict) -> dict:
     p["COGS_PCT"] = _safe_div(s["3"], rev)
     p["LABOR_PCT"] = _safe_div(s["5"], rev)
     p["TOTEXP_PCT"] = _safe_div(p["TOTEXP"], rev)
+    p["ALLCOST_PCT"] = _safe_div(p["ALLCOST"], rev)
     p["TAX_PCT"] = _safe_div(s["11"], rev)
     return p
 
