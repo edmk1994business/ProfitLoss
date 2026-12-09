@@ -345,6 +345,57 @@ div.st-key-spotlight button {{ border-radius:999px !important; background: #FFF7
 div.st-key-spotlight button p {{ color:#9A3412 !important; font-size:.85rem; font-weight:600; white-space: normal; }}
 div.st-key-spotlight button:hover {{ transform: translateY(-2px); box-shadow: 0 10px 20px -12px #EA580C; }}
 
+
+/* ---------- mobile-native drill-down ---------- */
+.drv-card {{ background:#FFFFFF; border:1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; overflow:hidden; }}
+.drv-title {{ font-weight:800; color: var(--ink); margin-bottom: 8px; font-size: .98rem; }}
+.drv {{ padding: 8px 0; border-bottom: 1px solid #F1F5F9; }}
+.drv:last-child {{ border-bottom: none; }}
+.drv-top {{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }}
+.drv-name {{ text-align:left; font-size:.84rem; color:#1E293B; line-height:1.35; min-width:0; overflow-wrap:anywhere; }}
+.code {{ display:inline-block; font-size:.7rem; font-weight:700; color:#475569; background:#F1F5F9; border:1px solid #E2E8F0;
+  border-radius:6px; padding: 0 5px; margin-right:6px; vertical-align: 1px; }}
+.drv-val {{ white-space:nowrap; font-size:.8rem; font-weight:700; color: var(--ink); flex:0 0 auto; }}
+.drv-val.neg {{ color: var(--bad); }}
+.drv-bar {{ height:8px; border-radius:999px; background:#F1F5F9; margin-top:6px; overflow:hidden; }}
+.drv-bar > span {{ display:block; height:100%; border-radius:999px; }}
+
+.subc-list {{ display:flex; flex-direction:column; gap:8px; width:100%; overflow-x:hidden; }}
+.subc {{ width:100%; box-sizing:border-box; background:#FFFFFF; border:1px solid var(--line); border-left:4px solid var(--accent);
+  border-radius: 12px; padding: 10px 12px; overflow:hidden; }}
+div[class*="st-key-click_comp_"] .subc {{ margin-bottom: 0; cursor:pointer;
+  transition: transform .22s cubic-bezier(0.34,1.56,0.64,1), box-shadow .22s ease; }}
+div[class*="st-key-click_comp_"]:hover .subc {{ transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15,23,42,.08); }}
+.subc-top {{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; }}
+.subc-name {{ text-align:left; font-size:.86rem; font-weight:600; color:#1E293B; line-height:1.35; flex: 1 1 220px; min-width:0; overflow-wrap:anywhere; }}
+.subc-pills {{ display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end; flex: 0 1 auto; }}
+.subc-bot {{ display:flex; justify-content:space-between; align-items:center; gap:8px 12px; flex-wrap:wrap; margin-top:6px; }}
+.subc-amt {{ font-size:1.02rem; font-weight:800; color: var(--ink); display:flex; flex-direction:column; }}
+.subc-amt.neg {{ color: var(--bad); }}
+.subc-amt .avg {{ font-size:.7rem; font-weight:500; color:#94A3B8; margin-top:1px; }}
+.subc-cmp {{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; margin-left:auto; }}
+@media (max-width: 560px) {{
+  .subc-pills {{ justify-content:flex-start; }}
+  .drill-head .grid {{ gap: 10px 18px; }}
+  .drill-head .v {{ font-size: 1rem; }}
+  div.st-key-nav button {{ padding: 4px 10px !important; font-size: .82rem; }}
+}}
+
+/* ---------- compact phone chrome so drill-down content starts high on the screen ---------- */
+@media (max-width: 560px) {{
+  .block-container {{ padding-top: .5rem !important; }}
+  .mast {{ padding: 10px 12px; gap: 10px; border-radius: 14px; margin-bottom: 8px; flex-wrap: nowrap; }}
+  .mast img {{ width: 36px; height: 36px; border-radius: 10px; }}
+  .mast .t1 {{ font-size: 1.02rem; }}
+  .mast .t2, .mast .chips {{ display: none; }}
+  div.st-key-topbar {{ padding: 6px 8px; gap: 6px !important; margin-bottom: 6px; }}
+  div.st-key-topbar button {{ padding: 3px 10px !important; min-height: 30px !important; font-size: .8rem; }}
+  div.st-key-topbar button p {{ font-size: .8rem; }}
+  div.st-key-nav div[data-testid="stButtonGroup"] > div {{ display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; }}
+  div.st-key-nav button {{ width: 100%; justify-content: flex-start; padding: 5px 8px !important; min-height: 32px !important; }}
+  div.st-key-nav button p {{ font-size: .76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+  div.st-key-back_overview button {{ min-height: 28px !important; padding-top: 0 !important; padding-bottom: 0 !important; }}
+}}
 /* ---------- tactile spring micro-interactions ---------- */
 div[class*="st-key-click_"] .kpi, div[class*="st-key-click_"] .sec {{
   transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease !important; }}
@@ -456,7 +507,11 @@ def go_nav(nav: str) -> None:
 
 
 def scroll_to_top(anchor: str = "page-top") -> None:
-    """Smooth-scroll the parent page to an anchor (runs once per navigation)."""
+    """Hard reset of every scroll container to the top (runs once per navigation).
+
+    Streamlit renders progressively, so the reset is repeated a few times while
+    the new view is laid out; this keeps the back button and header in view.
+    """
     token = st.session_state.pop("_scroll_top", None)
     if not token:
         return
@@ -464,17 +519,16 @@ def scroll_to_top(anchor: str = "page-top") -> None:
         f"""<script>
         /* {token} */
         (function() {{
-          const doc = window.parent.document;
-          let tries = 0;
-          function go() {{
-            const el = doc.getElementById('{anchor}');
-            if (el) {{
-              el.scrollIntoView({{behavior: 'smooth', block: 'start'}});
-              const main = doc.querySelector('[data-testid="stMain"]') || doc.querySelector('section.main');
-              if (main && main.scrollTop > 0 && '{anchor}' === 'page-top') main.scrollTo({{top: 0, behavior: 'smooth'}});
-            }} else if (tries++ < 30) {{ setTimeout(go, 60); }}
+          const w = window.parent, d = w.document;
+          function reset() {{
+            try {{ w.scrollTo({{top: 0, left: 0, behavior: 'instant'}}); }} catch (e) {{ w.scrollTo(0, 0); }}
+            const nodes = [d.documentElement, d.body,
+              d.querySelector('section.main'), d.querySelector('[data-testid="stMain"]'),
+              d.querySelector('[data-testid="stAppViewContainer"]'), d.querySelector('[data-testid="stAppScrollToBottomContainer"]'),
+              d.querySelector('.main')];
+            nodes.forEach(n => {{ if (n) {{ n.scrollTop = 0; }} }});
           }}
-          setTimeout(go, 80);
+          [0, 60, 150, 300, 600, 1000].forEach(t => setTimeout(reset, t));
         }})();
         </script>""",
         height=0,
@@ -505,14 +559,14 @@ KPIS = [
     ("REV", "Ընդամենը Եկամուտ", None, "sec:1", "var(--brand)", "hero", ""),
     ("3", "Նյութածախս (COGS)", "COGS_PCT", "sec:3", "#F59E0B", "", ""),
     ("5", "Անձնակազմի ծախսեր", "LABOR_PCT", "sec:5", "#7C3AED", "", ""),
-    ("PRIME", "Առաջնային ինքնարժեք / Prime Cost", "PRIME_PCT", "sec:5", "#EA580C", "prime", ""),
-    ("GP", "Համախառն Շահույթ", "GP_PCT", "sec:3", "#0E9F6E", "", ""),
-    ("EBITDA", "EBITDA", "EBITDA_PCT", "sec:4", "#2563EB", "", ""),
-    ("TOTEXP", "Գործառնական և այլ ծախսեր", "TOTEXP_PCT", "sec:4", "#DC2626", "",
+    ("PRIME", "Առաջնային ինքնարժեք / Prime Cost", "PRIME_PCT", "sec:PRIME", "#EA580C", "prime", ""),
+    ("GP", "Համախառն Շահույթ", "GP_PCT", "sec:GP", "#0E9F6E", "", ""),
+    ("EBITDA", "EBITDA", "EBITDA_PCT", "sec:EBITDA", "#2563EB", "", ""),
+    ("TOTEXP", "Գործառնական և այլ ծախսեր", "TOTEXP_PCT", "sec:TOTEXP", "#DC2626", "",
      "Բաժին 4–11 · առանց նյութածախսի (COGS)"),
-    ("ALLCOST", "Ընդամենը բոլոր ծախսերը", "ALLCOST_PCT", "nav:" + NAV_STATEMENT, "#7F1D1D", "",
+    ("ALLCOST", "Ընդամենը բոլոր ծախսերը", "ALLCOST_PCT", "sec:ALLCOST", "#7F1D1D", "",
      "COGS + Բաժին 4–11 · Եկամուտ − Զուտ շահույթ"),
-    ("NET", "Զուտ Շահույթ / Վնաս", "NET_PCT", "nav:" + NAV_TRENDS, "", "net", ""),
+    ("NET", "Զուտ Շահույթ / Վնաս", "NET_PCT", "sec:NET", "", "net", ""),
 ]
 
 
@@ -682,8 +736,8 @@ def section_cards(cur: dict, prev: dict | None, sections=None) -> None:
                  f'<div class="val{" neg" if net < 0 else ""}">{fmt_amd(net)}</div>'
                  f'<div class="netpct">Շահութաբերություն՝ <b>{fmt_pct(cur.get("NET_PCT"))}</b></div>'
                  f'{_foot("NET", net, pv)}'
-                 f'<div class="hint">Ջրվեժ և դինամիկա ↗</div></div>')
-        clickable("sec_NET", html_, go_nav, (NAV_TRENDS,))
+                 f'<div class="hint">Մանրամասն ↗</div></div>')
+        clickable("sec_NET", html_, go_section, ("NET",))
 
 
 # ---------------------------------------------------------------------------
@@ -811,25 +865,14 @@ def brand_monthly_chart(data, yms, key: str, title: str) -> go.Figure:
     return fig
 
 
-def drill_bar(df: pd.DataFrame, accent: str) -> go.Figure:
-    d = df.sort_values("amount")
-    fig = go.Figure(go.Bar(
-        x=d["amount"], y=[f"{c} {l[:26]}{'…' if len(l) > 26 else ''}" for c, l in zip(d["code"], d["label"])],
-        orientation="h", customdata=d["label"],
-        marker_color=accent, text=[f"{fmt_short(a)} · {(s or 0) * 100:.1f}%" for a, s in zip(d["amount"], d["share"])],
-        textposition="auto", hovertemplate="%{customdata}<br>%{x:,.0f} ֏<extra></extra>"))
-    fig = _layout(fig, max(260, 34 * len(d) + 80), title=dict(text="Ծախսերի շարժիչ ուժերը", font=dict(size=14)))
-    fig.update_xaxes(tickformat="~s", ticksuffix=" ֏")
-    fig.update_yaxes(automargin=True)
-    return fig
-
-
 def drill_trend(data, brand, section, yms, accent) -> go.Figure:
     mdf = M.monthly(data, brand, yms)
     fig = go.Figure()
     if mdf.empty:
         return fig
-    fig.add_bar(x=mdf["label"], y=mdf[section], name=C.SECTIONS[section]["short"], marker_color=accent,
+    name = C.SECTIONS[section]["short"] if section in C.SECTIONS else M.METRIC_DRILLS[section][0]
+    colors = [C.NEGATIVE if v < 0 else accent for v in mdf[section]]
+    fig.add_bar(x=mdf["label"], y=mdf[section], name=name, marker_color=colors,
                 hovertemplate="%{x}<br>%{y:,.0f} ֏<extra></extra>")
     fig.add_scatter(x=mdf["label"], y=mdf[section] / mdf["REV"].where(mdf["REV"] != 0) * 100, name="% եկամտից",
                     yaxis="y2", mode="lines+markers", line=dict(color=C.TEXT, width=2.5),
@@ -858,26 +901,82 @@ def drill_header(section: str, cur: dict, prev: dict | None, period: str) -> Non
                 unsafe_allow_html=True)
 
 
-def drill_table(df: pd.DataFrame, section: str, has_prev: bool) -> None:
+def cost_drivers(df: pd.DataFrame, accent: str, title: str = "Ծախսերի շարժիչ ուժերը") -> None:
+    """Symmetric HTML bar list: full names on the left, compact amount + share on the right."""
+    d = df[df["amount"].abs() >= 0.5].copy()
+    if d.empty:
+        return
+    d["abs"] = d["amount"].abs()
+    d = d.sort_values("abs", ascending=False)
+    top = d["abs"].max() or 1
+    rows = []
+    for _, r in d.iterrows():
+        width = max(r["abs"] / top * 100, 1.5)
+        neg = " neg" if r["amount"] < 0 else ""
+        rows.append(
+            f'<div class="drv"><div class="drv-top"><div class="drv-name"><span class="code">{esc(r["code"])}</span>'
+            f'{esc(r["label"])}</div><div class="drv-val{neg}">{fmt_short(r["amount"])} · {fmt_pct(r["share"])}</div></div>'
+            f'<div class="drv-bar"><span style="width:{width:.1f}%;background:{accent}"></span></div></div>')
+    st.markdown(f'<div class="drv-card"><div class="drv-title">{esc(title)}</div>{"".join(rows)}</div>',
+                unsafe_allow_html=True)
+
+
+def _subitem_html(r, key_for_delta: str, n: int, share_label: str, accent: str, signed: bool = False) -> str:
+    sign = ""
+    if signed:
+        sign = "+ " if r.get("sign", 1) > 0 else "− "
+    neg = " neg" if r["amount"] < 0 else ""
+    avg = f'<span class="avg">Միջինը՝ {fmt_short(r["amount"] / n)}/ամիս</span>' if n > 1 else ""
+    prev_html = f'<span class="prev">Նախորդը՝ {fmt_amd(r["prev"])}</span>' if r["prev"] is not None else ""
+    delta = delta_pill(key_for_delta, r["amount"], r["prev"]) if r["prev"] is not None else ""
+    return (f'<div class="subc" style="--accent:{accent}"><div class="subc-top">'
+            f'<div class="subc-name"><span class="code">{esc(r["code"])}</span>{esc(r["label"])}</div>'
+            f'<div class="subc-pills"><span class="pill pct">{fmt_pct(r["share"])} {share_label}</span>'
+            f'<span class="pill pct">{fmt_pct(r["rev_pct"], 2)} եկամտից</span></div></div>'
+            f'<div class="subc-bot"><div class="subc-amt{neg}">{sign}{fmt_amd(r["amount"])}{avg}</div>'
+            f'<div class="subc-cmp">{prev_html}{delta}</div></div></div>')
+
+
+def subitem_cards(df: pd.DataFrame, section: str, n: int, accent: str) -> None:
+    """Full-width sub-item cards: never wider than the viewport."""
     if df.empty:
         st.info("Այս բաժնում ընտրված ժամանակաշրջանի համար տվյալներ չկան։")
         return
-    head = "<tr><th>Կոդ / Հոդված</th><th>Գումար</th><th>Բաժնի %</th><th>% եկամտից</th>"
-    if has_prev:
-        head += "<th>Նախորդը</th><th>Δ</th>"
-    head += "</tr>"
-    body = []
-    for _, r in df.sort_values("amount", ascending=False).iterrows():
-        share = r["share"] or 0
-        bar = f'<span class="mini-bar" style="width:{max(min(abs(share) * 90, 90), 2):.0f}px"></span>'
-        tds = [f'<td>{esc(r["code"])} {esc(r["label"])}</td>',
-               f'<td class="{"neg" if r["amount"] < 0 else ""}">{fmt_amd(r["amount"])}</td>',
-               f'<td>{bar}{fmt_pct(r["share"])}</td>', f'<td class="pc">{fmt_pct(r["rev_pct"], 2)}</td>']
-        if has_prev:
-            tds.append(f'<td class="pc">{fmt_amd(r["prev"]) if r["prev"] is not None else "—"}</td>')
-            tds.append(f'<td>{delta_pill(section, r["amount"], r["prev"]) or "—"}</td>')
-        body.append(f'<tr class="item">{"".join(tds)}</tr>')
-    st.markdown(f'<div class="tbl-wrap"><table class="pl">{head}{"".join(body)}</table></div>', unsafe_allow_html=True)
+    d = df.reindex(df["amount"].abs().sort_values(ascending=False).index)
+    cards = "".join(_subitem_html(r, section, n, "բաժնից", accent) for _, r in d.iterrows())
+    st.markdown(f'<div class="subc-list">{cards}</div>', unsafe_allow_html=True)
+
+
+def metric_component_cards(df: pd.DataFrame, n: int, accent: str, base: str) -> None:
+    """Components of a KPI drill; section components open their own drill-down."""
+    label = "մետրիկից" if base == "metric" else "եկամտից"
+    for _, r in df.iterrows():
+        key = r["code"]
+        html_ = _subitem_html(r, key, n, label, accent, signed=(base == "rev"))
+        if key in C.SECTIONS:
+            clickable(f"comp_{key}", html_, go_section, (key,))
+        else:
+            st.markdown(html_, unsafe_allow_html=True)
+
+
+def metric_header(metric: str, cur: dict, prev: dict | None, period: str) -> None:
+    title, icon, accent, _, _ = M.METRIC_DRILLS[metric]
+    val = cur.get(metric, 0.0)
+    pv = prev.get(metric) if prev else None
+    n = max(cur.get("_n", 1), 1)
+    items = [("Ընդամենը", fmt_amd(val)), ("% եկամտից", fmt_pct(M.pct(val, cur["REV"]))),
+             ("Միջինը / ամիս", fmt_amd(val / n))]
+    if pv is not None:
+        items.append(("Նախորդը", fmt_amd(pv) + " " + delta_pill(metric, val, pv)))
+    if metric == "PRIME":
+        ok = (cur.get("PRIME_PCT") or 0) < C.BENCHMARKS["prime_pct"]
+        items.append(("Նպատակ", f'<span class="pill {"okb" if ok else "badb"}">{"✓" if ok else "!"} &lt; 58%</span>'))
+    grid = "".join(f'<div><div class="k">{k}</div><div class="v">{v}</div></div>' for k, v in items)
+    neg = val < 0
+    st.markdown(f'<div class="drill-head" style="border-left:5px solid {C.NEGATIVE if neg else accent}">'
+                f'<div class="t">{icon} {esc(title)}</div>'
+                f'<div class="k">{esc(period)}</div><div class="grid">{grid}</div></div>',
+                unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------------
