@@ -65,10 +65,12 @@ U.inject_css(brand)
 # 2–4. Year / Period / Comparison
 sel = P.render_controls(data, brand, U.sidebar_card)
 
+def refresh_data() -> None:
+    st.cache_data.clear()
+
+
 with st.sidebar:
-    if st.button("↻ Թարմացնել տվյալները", width="stretch"):
-        st.cache_data.clear()
-        st.rerun()
+    st.button("↻ Թարմացնել տվյալները", width="stretch", on_click=refresh_data, key="sb_refresh")
     with st.expander("ℹ️ Տվյալների աղբյուր և նշումներ"):
         for s in data.sources:
             st.caption("📁 " + s)
@@ -88,6 +90,7 @@ prev = M.pnl(data, brand, sel.cmp_yms) if sel.cmp_yms else None
 # ---------------------------------------------------------------------------
 st.markdown('<div id="page-top"></div>', unsafe_allow_html=True)
 U.masthead(brand, sel.label, sel.cmp_label, P.CMP_SHORT.get(sel.cmp_mode, ""), data.loaded_at)
+P.render_topbar(data, brand_options, sel, refresh_data)
 
 if st.session_state.get("nav") not in U.NAV_LABELS:
     st.session_state["nav"] = U.NAV_OVERVIEW
