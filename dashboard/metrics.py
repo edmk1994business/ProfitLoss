@@ -453,3 +453,71 @@ def brand_comparison(data: PLData, yms) -> pd.DataFrame:
             rows.append(dict(brand=b, label=C.BRANDS[b]["label"], **{k: v for k, v in p.items() if not k.startswith("_")},
                              n=len(ys)))
     return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------------------
+# Overview helpers: revenue distribution, spotlight, simulator
+# ---------------------------------------------------------------------------
+DONUT_GROUPS = [
+    # label, codes, colour
+    ("3. Նյութածախս (COGS)", ["3"], "#F59E0B"),
+    ("4. Արտադրական ծախսեր", ["4"], "#EF4444"),
+    ("5. Անձնակազմի ծախսեր", ["5"], "#8B5CF6"),
+    ("6. Մարքեթինգ", ["6"], "#EC4899"),
+    ("8 + 10. Բանկային ծախսեր և տոկոսներ", ["8", "10"], "#3B82F6"),
+    ("11. Հարկեր", ["11"], "#D97706"),
+    ("7 + 9. Ներկայացուցչական և այլ", ["7", "9"], "#14B8A6"),
+]
+
+
+def revenue_distribution(p: dict) -> list[dict]:
+    """Slices of total revenue: cost groups + net profit (when positive)."""
+    rev = p.get("REV") or 0.0
+    out = []
+    for label, codes, color in DONUT_GROUPS:
+        amt = sum(p.get(c, 0.0) for c in codes)
+        if amt > 0:
+            out.append(dict(label=label, amount=amt, pct=pct(amt, rev), color=color, codes=codes))
+    if p.get("NET", 0) > 0:
+        out.append(dict(label="Զուտ Շահույթ", amount=p["NET"], pct=pct(p["NET"], rev), color="#10B981", codes=[]))
+    return out
+
+
+SPOTLIGHT_MIN_REL = 0.15
+SPOTLIGHT_MIN_AMOUNT = 50_000
+
+
+def spotlight(cur: dict, prev: dict | None) -> dict | None:
+    """Expense section (3–11) with the largest % increase vs the comparison period (> +15%)."""
+    if not prev:
+        return None
+    best = None
+    for s in ["3"] + C.EXPENSE_SECTIONS:
+        a, b = cur.get(s, 0.0), prev.get(s, 0.0)
+        if b <= 0 or a - b < SPOTLIGHT_MIN_AMOUNT:
+            continue
+        rel = (a - b) / b
+        if rel > SPOTLIGHT_MIN_REL and (best is None or rel > best["rel"]):
+            best = dict(section=s, rel=rel, cur=a, prev=b)
+    return best
+
+
+def simulate(p: dict, rev_chg: float, cogs_chg: float, labor_chg: float) -> dict:
+    """What-if on the selected period.
+
+    Revenue moves by rev_chg; COGS follows volume (× (1+rev_chg)) and then its own
+    price change; sales-linked costs (VARIABLE_COST_CODES) follow revenue; labour
+    moves by labor_chg; every other cost stays fixed.
+    """
+    rev = p["REV"]
+    cogs = p.get("3", 0.0)
+    labor = p.get("5", 0.0)
+    variable = p.get("VARIABLE", 0.0)
+    other = p["TOTEXP"] - labor - variable           # fixed part of sections 4–11 excl. labour
+    new_rev = rev * (1 + rev_chg)
+    new_cogs = cogs * (1 + rev_chg) * (1 + cogs_chg)
+    new_labor = labor * (1 + labor_chg)
+    new_var = variable * (1 + rev_chg)
+    new_net = new_rev - new_cogs - new_labor - new_var - other
+    return dict(rev=new_rev, net=new_net, net_pct=pct(new_net, new_rev), diff=new_net - p["NET"],
+                cogs=new_cogs, labor=new_labor)
