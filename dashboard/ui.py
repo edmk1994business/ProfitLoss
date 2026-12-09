@@ -162,14 +162,83 @@ div.st-key-nav button {{ padding: 6px 14px !important; font-weight:600; }}
 .kpi .val.neg, .sec .val.neg {{ color: var(--bad); }}
 .foot {{ display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; }}
 .prev {{ font-size:.76rem; color:#94A3B8; }}
-.pill {{ display:inline-block; border-radius:999px; padding: 2px 8px; font-size:.74rem; font-weight:700; white-space:nowrap; }}
-.pill.pct {{ background: var(--soft); color: var(--brand-dark); }}
-.pill.good {{ background: #E7F6EE; color: var(--good); }}
-.pill.bad {{ background: #FDECEC; color: var(--bad); }}
-.pill.flat {{ background: #F1F5F9; color: var(--muted); }}
+.pills {{ display:inline-flex; gap:4px; flex-wrap:wrap; justify-content:flex-end; }}
+.pill {{ display:inline-flex; align-items:center; border-radius:999px; padding: 2px 7px; font-size:.72rem; font-weight:500;
+  white-space:nowrap; line-height:1.35; border:1px solid transparent; }}
+.pill.pct {{ background: var(--soft); color: var(--brand-dark); font-weight:600; }}
+.pill.good {{ background:#ECFDF5; color:#15803D; border-color:#BBF7D0; }}
+.pill.bad {{ background:#FEF2F2; color:#B91C1C; border-color:#FECACA; }}
+.pill.flat {{ background:#F8FAFC; color: var(--muted); border-color:#E2E8F0; }}
+.pill.okb {{ background:#ECFDF5; color:#15803D; border-color:#BBF7D0; }}
+.pill.badb {{ background:#FEF2F2; color:#B91C1C; border-color:#FECACA; }}
+.pill.base {{ background: var(--brand); color:#fff; font-weight:600; }}
+.pill.goal {{ background:#fff; color: var(--net-ink); border-color: var(--net-line); font-weight:600; }}
+.foot .prev {{ flex: 1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }}
+.foot .pill {{ flex: 0 0 auto; }}
+
+/* hero revenue card */
+.kpi.hero {{ background: linear-gradient(135deg, var(--soft) 0%, #FFFFFF 75%); border: 1.5px solid var(--brand); }}
+.kpi.hero::before {{ width:5px; }}
+.kpi.hero .lbl {{ color: var(--brand-dark); }}
+.kpi.hero .val {{ font-size: 1.6rem; color: var(--brand-dark); }}
+
+/* net result spotlight (KPI + ending section card) */
+.kpi.net, .sec.net {{ --net-ink:#047857; --net-line:#34D399; border: 2px solid var(--net-line);
+  background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 80%); box-shadow: 0 10px 26px -16px #059669; }}
+.kpi.net.loss, .sec.net.loss {{ --net-ink:#BE123C; --net-line:#FDA4AF;
+  background: linear-gradient(135deg, #FFF1F2 0%, #FFFFFF 80%); box-shadow: 0 10px 26px -16px #E11D48; }}
+.kpi.net::before, .sec.net::before {{ background: var(--net-ink); width:5px; }}
+.kpi.net .lbl, .sec.net .lbl {{ color: var(--net-ink); }}
+.kpi.net .val, .sec.net .val {{ font-size:1.6rem; color: var(--net-ink); }}
+.goal-tag {{ position:absolute; top:0; right:0; background: var(--net-ink); color:#fff; font-size:.66rem; font-weight:600;
+  padding: 3px 10px; border-bottom-left-radius: 10px; letter-spacing:.02em; }}
+.kpi.net .lbl, .sec.net .lbl {{ margin-top: 10px; }}
+.barrow {{ display:flex; align-items:center; gap:8px; margin: 6px 0 8px; }}
+.barrow .bar {{ flex:1 1 auto; margin:0; }}
+.kpi .val .pill {{ vertical-align: middle; margin-left: 4px; }}
+div[class*="st-key-grid_"] div[class*="st-key-click_"],
+div[class*="st-key-grid_"] [data-testid="stElementContainer"],
+div[class*="st-key-grid_"] .stMarkdown,
+div[class*="st-key-grid_"] [data-testid="stMarkdownContainer"],
+div[class*="st-key-grid_"] [data-testid="stMarkdownContainer"] > div,
+div[class*="st-key-grid_"] .stMarkdown > div {{ height: 100%; }}
+div[class*="st-key-grid_"] [data-testid="stVerticalBlock"] {{ height: 100%; }}
+div[class*="st-key-grid_"] .stMarkdown > div, div[class*="st-key-grid_"] [data-testid="stMarkdownContainer"] {{
+  margin: 0 !important; padding: 0 !important; }}
+.netpct {{ font-size:.8rem; color: var(--net-ink); margin: 2px 0 8px; }}
+
+/* operational cards */
+.kpi.ops .val {{ font-size:1.25rem; }}
+.formula {{ margin-top:10px; padding-top:8px; border-top:1px dashed #E2E8F0; font-size:.72rem; line-height:1.4; color:#94A3B8; }}
+
+/* responsive wrapping grids */
+div[class*="st-key-grid_"] {{ gap: 12px !important; align-items: stretch !important; }}
+div[class*="st-key-grid_"] > div[data-testid="stLayoutWrapper"] {{ display:flex; min-width:0; align-self: stretch !important; height:auto !important; }}
+div[class*="st-key-grid_"] > div[data-testid="stLayoutWrapper"] > div {{ flex:1 1 auto; }}
+div.st-key-grid_kpi > div[data-testid="stLayoutWrapper"] {{ flex: 1 1 calc(25% - 12px); min-width: 240px; }}
+div.st-key-grid_ops > div[data-testid="stLayoutWrapper"] {{ flex: 1 1 calc(33.33% - 12px); min-width: 260px; }}
+div.st-key-grid_sec > div[data-testid="stLayoutWrapper"] {{ flex: 1 1 calc(20% - 12px); min-width: 190px; }}
+@media (max-width: 1100px) {{ div.st-key-grid_kpi > div[data-testid="stLayoutWrapper"],
+  div.st-key-grid_ops > div[data-testid="stLayoutWrapper"] {{ flex-basis: calc(50% - 12px); }}
+  div.st-key-grid_sec > div[data-testid="stLayoutWrapper"] {{ flex-basis: calc(33.33% - 12px); }} }}
+@media (max-width: 560px) {{ div.st-key-grid_kpi > div[data-testid="stLayoutWrapper"],
+  div.st-key-grid_ops > div[data-testid="stLayoutWrapper"], div.st-key-grid_sec > div[data-testid="stLayoutWrapper"] {{ flex-basis: 100%; min-width: 0; }} }}
+div[class*="st-key-grid_"] .kpi, div[class*="st-key-grid_"] .sec {{ height:100%; }}
+
+/* back button */
+div.st-key-back_overview button {{ color: var(--brand-dark) !important; font-weight:600; padding-left:0 !important; }}
+div.st-key-back_overview button:hover {{ color: var(--brand) !important; }}
 .bar {{ height:6px; background:#F1F5F9; border-radius:999px; overflow:hidden; margin: 6px 0 8px; }}
 .bar > span {{ display:block; height:100%; background: var(--accent, var(--brand)); border-radius:999px; }}
-.hint {{ font-size:.72rem; color: var(--brand-dark); font-weight:600; opacity:.0; transition: opacity .12s; }}
+.hint {{ margin-top:auto; padding-top:4px; align-self:flex-end; font-size:.7rem; color: var(--muted); font-weight:500; opacity:.35;
+  transition: opacity .15s ease, color .15s ease, transform .15s ease; }}
+.kpi, .sec {{ display:flex; flex-direction:column; box-sizing: border-box; padding-bottom: 8px; }}
+.kpi > *, .sec > * {{ flex-shrink: 0; }}
+.kpi.ops {{ padding-bottom: 12px; }}
+.kpi.ops .formula {{ margin-top:auto; }}
+.kpi.ops .foot {{ margin-bottom: 10px; }}
+.bench {{ margin: -2px 0 6px; }}
+
 
 /* whole-card click target: invisible Streamlit button stretched over the card */
 div[class*="st-key-click_"] {{ position: relative; gap: 0 !important; height: 100%; }}
@@ -179,8 +248,13 @@ div[class*="st-key-click_"] [data-testid="stElementContainer"]:has(div[data-test
 div[class*="st-key-click_"] div[data-testid="stButton"],
 div[class*="st-key-click_"] div[data-testid="stButton"] button {{ width: 100% !important; height: 100% !important; min-height: 100%; }}
 div[class*="st-key-click_"] div[data-testid="stButton"] button {{ opacity: 0; cursor: pointer; border: none; }}
-div[class*="st-key-click_"]:hover .kpi, div[class*="st-key-click_"]:hover .sec {{ transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgba(15,23,42,.35); border-color: var(--brand); }}
-div[class*="st-key-click_"]:hover .hint {{ opacity: 1; }}
+div[class*="st-key-click_"] .kpi, div[class*="st-key-click_"] .sec {{ cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }}
+div[class*="st-key-click_"]:hover .kpi, div[class*="st-key-click_"]:hover .sec {{ transform: translateY(-2px);
+  box-shadow: 0 12px 26px -14px rgba(15,23,42,.35); border-color: var(--accent, var(--brand)); }}
+div[class*="st-key-click_"]:hover .kpi.net, div[class*="st-key-click_"]:hover .sec.net {{ border-color: var(--net-ink); }}
+div[class*="st-key-click_"]:hover .hint {{ opacity: 1; color: var(--brand-dark); transform: translateX(2px); }}
+div[class*="st-key-click_"]:active .kpi, div[class*="st-key-click_"]:active .sec {{ transform: translateY(0); }}
 
 /* ---------- alerts ---------- */
 .alerts {{ max-height: 560px; overflow-y: auto; background: var(--card); border:1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }}
@@ -192,7 +266,7 @@ div[class*="st-key-click_"]:hover .hint {{ opacity: 1; }}
 .alert.info {{ background:#F1F5F9; border-left: 3px solid var(--muted); }}
 
 /* ---------- section headings ---------- */
-.h {{ display:flex; align-items:baseline; gap:10px; margin: 18px 0 8px; }}
+.h {{ display:flex; align-items:baseline; gap:4px 10px; margin: 18px 0 8px; flex-wrap: wrap; }}
 .h .t {{ font-size: 1.1rem; font-weight: 800; color: var(--ink); }}
 .h .s {{ font-size: .82rem; color: var(--muted); }}
 
@@ -268,8 +342,8 @@ def masthead(brand: str, period: str, cmp_label: str, cmp_short: str, loaded_at:
         chips.append(f"⟳ {esc(loaded_at)}")
     st.markdown(
         f'<div class="mast"><div class="logos">{logos}</div>'
-        f'<div><div class="t1">{esc(b["label"])} · P&amp;L CFO Վահանակ</div>'
-        f'<div class="t2">{esc(b["label_en"])} · Եկամուտների և ծախսերի կառավարչական հաշվետվություն</div></div>'
+        f'<div><div class="t1">{esc(b["label"])} · P&amp;L</div>'
+        f'<div class="t2">{esc(b["label_en"])} · Եկամուտների և ծախսերի հաշվետվություն</div></div>'
         f'<div class="chips">{"".join(f"<span class=chip>{c}</span>" for c in chips)}</div></div>',
         unsafe_allow_html=True)
 
@@ -342,80 +416,138 @@ def clickable(key: str, card_html: str, on_click, args=()) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Responsive card grid (wraps 4 → 2 → 1 columns by available width)
+# ---------------------------------------------------------------------------
+@contextmanager
+def card_grid(key: str):
+    """Horizontal wrapping container; column count is driven by CSS min-widths."""
+    with st.container(horizontal=True, key=f"grid_{key}", gap="small"):
+        yield
+
+
+# ---------------------------------------------------------------------------
 # KPI grid
 # ---------------------------------------------------------------------------
+# key, label, pct-key, click target ("sec:<n>" or "nav:<view>"), accent, variant
 KPIS = [
-    # key, label, pct-key, target section on click, accent
-    ("REV", "Ընդամենը Եկամուտ", None, "1", "#2563EB"),
-    ("GP", "Համախառն Շահույթ", "GP_PCT", "3", "#0E9F6E"),
-    ("PRIME", "Առաջնային Ինքնարժեք / Prime Cost", "PRIME_PCT", "5", "#F59E0B"),
-    ("EBITDA", "EBITDA", "EBITDA_PCT", "4", "#7C3AED"),
-    ("TOTEXP", "Ընդամենը Ծախսեր", "TOTEXP_PCT", "4", "#DC2626"),
-    ("NET", "Զուտ Շահույթ / Վնաս", "NET_PCT", None, "var(--brand)"),
+    ("REV", "Ընդամենը Եկամուտ", None, "sec:1", "var(--brand)", "hero"),
+    ("3", "Նյութածախս (COGS)", "COGS_PCT", "sec:3", "#F59E0B", ""),
+    ("5", "Անձնակազմի ծախսեր", "LABOR_PCT", "sec:5", "#7C3AED", ""),
+    ("PRIME", "Առաջնային ինքնարժեք / Prime Cost", "PRIME_PCT", "sec:5", "#EA580C", "prime"),
+    ("GP", "Համախառն Շահույթ", "GP_PCT", "sec:3", "#0E9F6E", ""),
+    ("EBITDA", "EBITDA", "EBITDA_PCT", "sec:4", "#2563EB", ""),
+    ("TOTEXP", "Ընդամենը Ծախսեր", "TOTEXP_PCT", "sec:4", "#DC2626", ""),
+    ("NET", "Զուտ Շահույթ / Վնաս", "NET_PCT", "nav:" + NAV_TRENDS, "", "net"),
 ]
 
 
-def kpi_card_html(key, label, value, pct_value, prev_value, accent, sub_note="") -> str:
+def _foot(key, value, prev_value, note="") -> str:
+    if prev_value is not None:
+        left = f'<span class="prev">Նախորդը՝ {fmt_amd(prev_value)}</span>'
+    else:
+        left = f'<span class="prev">{esc(note)}</span>'
+    return f'<div class="foot">{left}{delta_pill(key, value, prev_value)}</div>'
+
+
+def kpi_card_html(key, label, value, pct_value, prev_value, accent, variant="", note="") -> str:
     neg = " neg" if value is not None and value < 0 else ""
-    pct_html = f'<span class="pill pct">{fmt_pct(pct_value)}</span>' if pct_value is not None else \
-        '<span class="pill pct">100%</span>' if key == "REV" else ""
-    prev_html = f'<span class="prev">Նախորդը՝ {fmt_amd(prev_value)}</span>' if prev_value is not None else \
-        f'<span class="prev">{esc(sub_note)}</span>'
-    return (f'<div class="kpi" style="--accent:{accent}">'
-            f'<div class="lbl"><span>{esc(label)}</span>{pct_html}</div>'
+    cls = "kpi"
+    tag = ""
+    bench = ""
+    if variant == "hero":
+        cls += " hero"
+        pill = '<span class="pill base">100% · հիմք</span>'
+    elif variant == "net":
+        cls += " net " + ("loss" if (value or 0) < 0 else "profit")
+        pill = f'<span class="pill pct">{fmt_pct(pct_value)}</span>'
+        tag = '<div class="goal-tag">🎯 Վերջնական արդյունք</div>'
+    elif variant == "prime":
+        ok = pct_value is not None and pct_value < C.BENCHMARKS["prime_pct"]
+        pill = f'<span class="pill pct">{fmt_pct(pct_value)}</span>'
+        tag = ""
+        bench = (f'<span class="pill {"okb" if ok else "badb"}">{"✓" if ok else "!"} '
+                 f'նպատակ &lt; {fmt_pct(C.BENCHMARKS["prime_pct"], 0)}</span>')
+    else:
+        pill = f'<span class="pill pct">{fmt_pct(pct_value)}</span>' if pct_value is not None else ""
+    style = f' style="--accent:{accent}"' if accent else ""
+    return (f'<div class="{cls}"{style}>{tag}'
+            f'<div class="lbl"><span>{esc(label)}</span><span class="pills">{pill}</span></div>'
             f'<div class="val{neg}">{fmt_amd(value)}</div>'
-            f'<div class="foot">{prev_html}{delta_pill(key, value, prev_value)}</div>'
-            f'<div class="hint">Մանրամասն →</div></div>')
+            f'{"<div class=bench>" + bench + "</div>" if bench else ""}'
+            f'{_foot(key, value, prev_value, note)}'
+            f'<div class="hint">Մանրամասն ↗</div></div>')
+
+
+def _click_target(target: str):
+    kind, val = target.split(":", 1)
+    return (go_section, (val,)) if kind == "sec" else (go_nav, (val,))
 
 
 def kpi_grid(cur: dict, prev: dict | None) -> None:
-    n = cur.get("_n", 1)
-    rows = [KPIS[:3], KPIS[3:]]
-    for row in rows:
-        cols = st.columns(3, gap="small")
-        for col, (key, label, pkey, target, accent) in zip(cols, row):
-            with col:
-                pv = prev.get(key) if prev else None
-                note = f"Միջինը՝ {fmt_short(cur[key] / n)} / ամիս" if n > 1 else ""
-                html_ = kpi_card_html(key, label, cur.get(key), cur.get(pkey) if pkey else None, pv, accent, note)
-                if target:
-                    clickable(f"kpi_{key}", html_, go_section, (target,))
-                else:
-                    clickable(f"kpi_{key}", html_, go_nav, (NAV_STATEMENT,))
+    n = max(cur.get("_n", 1), 1)
+    with card_grid("kpi"):
+        for key, label, pkey, target, accent, variant in KPIS:
+            value = cur.get(key, 0.0)
+            pv = prev.get(key) if prev else None
+            note = f"Միջինը՝ {fmt_short(value / n)} / ամիս" if n > 1 else ""
+            html_ = kpi_card_html(key, label, value, cur.get(pkey) if pkey else None, pv, accent, variant, note)
+            fn, args = _click_target(target)
+            clickable(f"kpi_{key}", html_, fn, args)
 
 
-def cfo_metrics_strip(cur: dict, prev: dict | None) -> None:
+# ---------------------------------------------------------------------------
+# Operational & efficiency metrics (with formula notes)
+# ---------------------------------------------------------------------------
+def ops_metrics(cur: dict, prev: dict | None) -> None:
     B = C.BENCHMARKS
-    items = [
-        ("CTRL", "Վերահսկելի շահույթ", fmt_amd(cur["CTRL"]), cur["CTRL_PCT"], None, "CTRL_PCT"),
-        ("RENT_PCT", "Վարձակալության բեռ", fmt_pct(cur["RENT_PCT"]), None, B["rent_pct"], "RENT_PCT"),
-        ("DELIVERY_PCT", "Առաքման միջնորդավճարներ", fmt_pct(cur["DELIVERY_PCT"]), None, B["delivery_pct"], "DELIVERY_PCT"),
-        ("BREAKEVEN", "Անվնասաբերության շեմ / ամիս",
-         fmt_amd(cur["BREAKEVEN"] / max(cur["_n"], 1)) if cur.get("BREAKEVEN") else "—", None, None, "SAFETY_PCT"),
+    n = max(cur.get("_n", 1), 1)
+
+    def bench_pill(v, limit):
+        if v is None:
+            return ""
+        ok = v <= limit
+        return f'<span class="pill {"okb" if ok else "badb"}">{"✓" if ok else "!"} &lt; {fmt_pct(limit, 0)}</span>'
+
+    def pts(key):
+        return delta_pill(key, cur.get(key), prev.get(key) if prev else None, as_points=True)
+
+    def prev_pct(key):
+        return f'<span class="prev">Նախորդը՝ {fmt_pct(prev.get(key))}</span>' if prev else '<span class="prev"></span>'
+
+    be = cur.get("BREAKEVEN")
+    sp = cur.get("SAFETY_PCT")
+    markup_prev = prev.get("MARKUP") if prev else None
+    cards = [
+        ("Վերահսկելի շահույթ", fmt_amd(cur["CTRL"]), f'<span class="pill pct">{fmt_pct(cur["CTRL_PCT"])}</span>',
+         (f'<span class="prev">Նախորդը՝ {fmt_amd(prev["CTRL"])}</span>' if prev else '<span class="prev"></span>')
+         + delta_pill("CTRL", cur["CTRL"], prev["CTRL"] if prev else None),
+         "Համախառն շահույթ − վերահսկելի ծախսեր (առանց վարձակալության, տոկոսների և հարկերի)", "#0E9F6E"),
+        ("Վարձակալության բեռ", fmt_pct(cur["RENT_PCT"]), bench_pill(cur["RENT_PCT"], B["rent_pct"]),
+         prev_pct("RENT_PCT") + pts("RENT_PCT"),
+         "Վարձակալության ծախս (4.1) ÷ Ընդամենը եկամուտ", "#DC2626"),
+        ("Առաքման միջնորդավճարներ", fmt_pct(cur["DELIVERY_PCT"]), bench_pill(cur["DELIVERY_PCT"], B["delivery_pct"]),
+         prev_pct("DELIVERY_PCT") + pts("DELIVERY_PCT"),
+         "Առաքման միջնորդավճարներ (4.20) ÷ Ընդամենը եկամուտ", "#EA580C"),
+        ("Անվնասաբերության շեմ / ամիս", fmt_amd(be / n) if be else "—",
+         (f'<span class="pill {"okb" if sp and sp > 0 else "badb"}">Պաշար {fmt_pct(sp)}</span>' if sp is not None else ""),
+         f'<span class="prev">Մարժա՝ {fmt_pct(cur.get("CM_PCT"))}</span>',
+         "Հաստատուն ծախսեր ÷ մարժա (%)՝ եկամուտ − նյութածախս − փոփոխուն ծախսեր (4.12, 4.20, 8.2, 11.1)", "#7C3AED"),
+        ("Առևտրային մարժա", f'{cur["MARKUP"]:.2f}x' if cur.get("MARKUP") else "—", "",
+         (f'<span class="prev">Նախորդը՝ {markup_prev:.2f}x</span>' if markup_prev else '<span class="prev"></span>')
+         + delta_pill("MARKUP", cur.get("MARKUP"), markup_prev),
+         "Ընդամենը եկամուտ ÷ Նյութածախս (3)", "#2563EB"),
+        ("Հարկային բեռ", fmt_pct(cur.get("TAX_PCT")), f'<span class="pill pct">{fmt_amd(cur.get("11", 0))}</span>',
+         prev_pct("TAX_PCT") + pts("TAX_PCT"),
+         "Հարկեր և տուրքեր (11) ÷ Ընդամենը եկամուտ", "#B45309"),
     ]
-    cols = st.columns(4, gap="small")
-    for col, (key, label, val, pctv, bench, pk) in zip(cols, items):
-        with col:
-            if key == "CTRL":
-                pill = f'<span class="pill pct">{fmt_pct(pctv)}</span>'
-                foot = delta_pill("CTRL", cur["CTRL"], prev["CTRL"] if prev else None)
-                prev_txt = f'<span class="prev">Նախորդը՝ {fmt_amd(prev["CTRL"])}</span>' if prev else ""
-            elif key == "BREAKEVEN":
-                pill = ""
-                sp = cur.get("SAFETY_PCT")
-                cls = "good" if sp and sp > 0 else "bad"
-                foot = f'<span class="pill {cls}">Պաշար {fmt_pct(sp)}</span>' if sp is not None else ""
-                prev_txt = f'<span class="prev">Փոփ. ծախս. մարժա {fmt_pct(cur.get("CM_PCT"))}</span>'
-            else:
-                v = cur.get(key)
-                ok = v is not None and v <= bench
-                pill = f'<span class="pill {"good" if ok else "bad"}">{"✓" if ok else "!"} &lt; {fmt_pct(bench, 0)}</span>'
-                foot = delta_pill(key, v, prev.get(key) if prev else None, as_points=True)
-                prev_txt = f'<span class="prev">Նախորդը՝ {fmt_pct(prev.get(key))}</span>' if prev else ""
-            st.markdown(
-                f'<div class="kpi" style="--accent:var(--accent2)"><div class="lbl"><span>{esc(label)}</span>{pill}</div>'
-                f'<div class="val" style="font-size:1.2rem">{val}</div><div class="foot">{prev_txt}{foot}</div></div>',
-                unsafe_allow_html=True)
+    with card_grid("ops"):
+        for label, val, pill, foot, formula, accent in cards:
+            with st.container():
+                st.markdown(
+                    f'<div class="kpi ops" style="--accent:{accent}"><div class="lbl"><span>{esc(label)}</span>'
+                    f'<span class="pills">{pill}</span></div><div class="val">{val}</div>'
+                    f'<div class="foot">{foot}</div><div class="formula">ƒ {esc(formula)}</div></div>',
+                    unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------------
@@ -450,25 +582,32 @@ SECTION_ACCENTS = {
 def section_cards(cur: dict, prev: dict | None, sections=None) -> None:
     sections = sections or C.CARD_SECTIONS
     rev = cur.get("REV") or 0
-    per_row = 3
-    for i in range(0, len(sections), per_row):
-        cols = st.columns(per_row, gap="small")
-        for col, s in zip(cols, sections[i:i + per_row]):
+    with card_grid("sec"):
+        for s in sections:
             meta = C.SECTIONS[s]
             amt = cur.get(s, 0.0)
             share = M.pct(amt, rev)
             pv = prev.get(s) if prev else None
-            width = min(max((share or 0) * 100 * (1 if s != "1" else 1), 0), 100)
-            prev_html = f'<span class="prev">Նախորդը՝ {fmt_amd(pv)}</span>' if pv is not None else '<span class="prev"></span>'
+            width = min(max((share or 0) * 100, 0), 100)
             html_ = (f'<div class="sec" style="--accent:{SECTION_ACCENTS[s]}">'
-                     f'<div class="lbl"><span>{meta["icon"]} {s}. {esc(meta["short"])}</span>'
-                     f'<span class="pill pct">{fmt_pct(share)}</span></div>'
+                     f'<div class="lbl"><span>{meta["icon"]} {s}. {esc(meta["short"])}</span></div>'
                      f'<div class="val">{fmt_amd(amt)}</div>'
-                     f'<div class="bar"><span style="width:{width:.1f}%"></span></div>'
-                     f'<div class="foot">{prev_html}{delta_pill(s, amt, pv)}</div>'
-                     f'<div class="hint">Բացել վերլուծությունը →</div></div>')
-            with col:
-                clickable(f"sec_{s}", html_, go_section, (s,))
+                     f'<div class="barrow"><div class="bar"><span style="width:{width:.1f}%"></span></div>'
+                     f'<span class="pill pct">{fmt_pct(share)}</span></div>'
+                     f'{_foot(s, amt, pv)}'
+                     f'<div class="hint">Մանրամասն ↗</div></div>')
+            clickable(f"sec_{s}", html_, go_section, (s,))
+        # bottom-line ending card
+        net = cur.get("NET", 0.0)
+        pv = prev.get("NET") if prev else None
+        state = "loss" if net < 0 else "profit"
+        html_ = (f'<div class="sec net {state}"><div class="goal-tag">🎯 Վերջնական արդյունք</div>'
+                 f'<div class="lbl"><span>Զուտ Շահույթ / Վնաս</span></div>'
+                 f'<div class="val{" neg" if net < 0 else ""}">{fmt_amd(net)}</div>'
+                 f'<div class="netpct">Շահութաբերություն՝ <b>{fmt_pct(cur.get("NET_PCT"))}</b></div>'
+                 f'{_foot("NET", net, pv)}'
+                 f'<div class="hint">Ջրվեժ և դինամիկա ↗</div></div>')
+        clickable("sec_NET", html_, go_nav, (NAV_TRENDS,))
 
 
 # ---------------------------------------------------------------------------
