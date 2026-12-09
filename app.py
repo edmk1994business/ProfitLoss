@@ -12,7 +12,7 @@ from dashboard import metrics as M
 from dashboard import periods as P
 from dashboard import ui as U
 
-st.set_page_config(page_title="P&L CFO Վահանակ · ChinaTown & Nani", page_icon="📊", layout="wide",
+st.set_page_config(page_title="P&L · ChinaTown & Nani", page_icon="📊", layout="wide",
                    initial_sidebar_state="auto")
 
 
@@ -103,14 +103,14 @@ if nav == U.NAV_OVERVIEW:
     U.heading("Գլխավոր ցուցանիշներ", sub)
     U.kpi_grid(cur, prev)
 
-    U.heading("CFO ցուցանիշներ", "վերահսկելի շահույթ · վարձակալություն · առաքում · անվնասաբերություն")
-    U.cfo_metrics_strip(cur, prev)
+    U.heading("Գործառնական և արդյունավետության ցուցանիշներ", "ինչպես է հաշվարկվում՝ յուրաքանչյուր քարտի ներքևում")
+    U.ops_metrics(cur, prev)
 
     left, right = st.columns([1.35, 1], gap="medium")
     with left:
         U.show(U.waterfall(cur, brand))
     with right:
-        U.heading("CFO Վերլուծություն և Ազդանշաններ")
+        U.heading("Վերլուծություն և ազդանշաններ")
         U.alerts_panel(M.alerts(data, brand, sel.yms, sel.cmp_yms))
 
     U.heading("P&L Բաժիններ", "սեղմեք քարտին՝ մանրամասն վերլուծության համար")
@@ -122,6 +122,8 @@ if nav == U.NAV_OVERVIEW:
 elif nav == U.NAV_DRILL:
     st.markdown('<div id="drill-top"></div>', unsafe_allow_html=True)
     U.scroll_to_top("drill-top")
+    st.button("← Վերադառնալ ընդհանուր ակնարկին", key="back_overview", type="tertiary",
+              on_click=U.go_nav, args=(U.NAV_OVERVIEW,))
     options = [s for s in C.SECTIONS if abs(cur.get(s, 0)) > 0 or s in C.CARD_SECTIONS]
     if st.session_state.get("section") not in options:
         st.session_state["section"] = "4"
