@@ -103,8 +103,12 @@ def render_controls(data: PLData, brand: str, card) -> Selection:
         mode = st.segmented_control("Ռեժիմ", list(MODE_LABELS), key="mode",
                                     format_func=MODE_LABELS.get, label_visibility="collapsed") or MODE_RANGE
         if mode == MODE_SINGLE:
+            # canonical value lives in a plain key ("month") that survives reruns where
+            # the widget is not drawn; the widget itself uses "sb_month"
             _ensure("month", months, months[-1])
-            ym = st.selectbox("Ամիս", months, key="month", format_func=M.ym_label)
+            st.session_state["sb_month"] = st.session_state["month"]
+            ym = st.selectbox("Ամիս", months, key="sb_month", format_func=M.ym_label,
+                              on_change=_sync("sb_month", "month"))
             yms = [ym]
         else:
             if len(months) == 1:
@@ -112,10 +116,15 @@ def render_controls(data: PLData, brand: str, card) -> Selection:
                 yms = months
             else:
                 cur = st.session_state.get("range")
-                if not (isinstance(cur, tuple) and cur[0] in months and cur[1] in months):
+                if not (isinstance(cur, (tuple, list)) and len(cur) == 2 and cur[0] in months and cur[1] in months):
                     st.session_state["range"] = (months[0], months[-1])
-                a, b = st.select_slider("Միջակայք", options=months, key="range",
-                                        format_func=lambda y: M.ym_label(y, short=True))
+                ra, rb = st.session_state["range"]
+                # keyed by its own value: Streamlit keeps range sliders reliable only when
+                # the value comes from `value=`; a new key per value lets the top bar drive it
+                sk = f"sb_range_{ra}_{rb}"
+                a, b = st.select_slider("Միջակայք", options=months, value=(ra, rb), key=sk,
+                                        format_func=lambda y: M.ym_label(y, short=True),
+                                        on_change=_sync(sk, "range"))
                 yms = [y for y in months if a <= y <= b]
             st.caption(f"Լրացված ամիսներ՝ {len(months)} · ընտրված՝ {len(yms)}")
 
@@ -132,3 +141,82 @@ def render_controls(data: PLData, brand: str, card) -> Selection:
                 st.caption("Համեմատության ժամանակաշրջանի տվյալները բացակայում են։")
 
     return Selection(brand, year, mode, yms, cmp_mode, cmp_yms, years)
+
+
+# ---------------------------------------------------------------------------
+# Top control bar (main page). Mirrors the sidebar 1-to-1.
+#
+# Streamlit forbids two widgets with the same key, so every top-bar widget has
+# its own "tb_*" key. Before rendering, each one is seeded from the canonical
+# sidebar key; its on_change callback writes back to the canonical key, so the
+# next rerun updates the sidebar and the whole app.
+# ---------------------------------------------------------------------------
+def _sync(src: str, dst: str):
+    def cb():
+        val = st.session_state.get(src)
+        if val is not None:
+            st.session_state[dst] = tuple(val) if isinstance(val, list) else val
+    return cb
+
+
+def _sync_range():
+    a, b = st.session_state.get("tb_start"), st.session_state.get("tb_end")
+    if a is None or b is None:
+        return
+    if a > b:
+        a, b = b, a
+    st.session_state["range"] = (a, b)
+
+
+def _toggle_panel():
+    st.session_state["show_period_panel"] = not st.session_state.get("show_period_panel", False)
+
+
+def _seed(tb_key: str, canonical: str, options=None):
+    val = st.session_state.get(canonical)
+    if options is not None and val not in options:
+        return
+    st.session_state[tb_key] = val
+
+
+def render_topbar(data: PLData, brand_options: list[str], sel: Selection, on_refresh) -> None:
+    """Brand pills · clickable period button · refresh, plus the inline period panel."""
+    _seed("tb_brand", "brand", brand_options)
+    with st.container(horizontal=True, key="topbar", vertical_alignment="center"):
+        st.segmented_control("Բրենդ", brand_options, key="tb_brand", label_visibility="collapsed",
+                             format_func=lambda b: C.BRANDS[b]["label"], on_change=_sync("tb_brand", "brand"))
+        arrow = "▴" if st.session_state.get("show_period_panel") else "▾"
+        cmp_txt = f" · ⇄ {CMP_SHORT[sel.cmp_mode]}" if sel.cmp_yms else ""
+        st.button(f"📅 {sel.label}{cmp_txt} {arrow}", key="tb_period", on_click=_toggle_panel)
+        st.button("↻", key="tb_refresh", help="Թարմացնել տվյալները", on_click=on_refresh)
+
+    if not st.session_state.get("show_period_panel") or not sel.years:
+        return
+
+    with st.container(key="period_panel"):
+        c1, c2 = st.columns([1, 1.4], gap="medium")
+        with c1:
+            _seed("tb_year", "year", sel.years)
+            st.segmented_control("Տարի", sel.years, key="tb_year", format_func=str,
+                                 on_change=_sync("tb_year", "year"))
+            _seed("tb_mode", "mode", list(MODE_LABELS))
+            st.segmented_control("Ռեժիմ", list(MODE_LABELS), key="tb_mode", format_func=MODE_LABELS.get,
+                                 on_change=_sync("tb_mode", "mode"))
+        with c2:
+            months = year_months(data, sel.brand, sel.year)
+            if sel.mode == MODE_SINGLE:
+                _seed("tb_month", "month", months)
+                st.selectbox("Ամիս", months, key="tb_month", format_func=M.ym_label,
+                             on_change=_sync("tb_month", "month"))
+            else:
+                start, end = min(sel.yms), max(sel.yms)
+                st.session_state["tb_start"], st.session_state["tb_end"] = start, end
+                a, b = st.columns(2, gap="small")
+                with a:
+                    st.selectbox("Սկիզբ", months, key="tb_start", format_func=M.ym_label, on_change=_sync_range)
+                with b:
+                    st.selectbox("Ավարտ", months, key="tb_end", format_func=M.ym_label, on_change=_sync_range)
+            _seed("tb_cmp", "cmp", list(CMP_LABELS))
+            st.radio("Համեմատություն", list(CMP_LABELS), key="tb_cmp", format_func=CMP_LABELS.get,
+                     horizontal=True, on_change=_sync("tb_cmp", "cmp"))
+        st.button("✓ Փակել", key="tb_close", on_click=_toggle_panel, type="tertiary")
