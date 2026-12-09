@@ -105,6 +105,16 @@ if nav == U.NAV_OVERVIEW:
     sub = f"{cur['_n']} ամիս" + (" · ընդամենը" if cur["_n"] > 1 else "")
     U.heading("Գլխավոր ցուցանիշներ", sub)
     U.kpi_grid(cur, prev)
+    U.spotlight_pill(cur, prev)
+
+    d_col, s_col = st.columns([1, 1], gap="medium")
+    with d_col:
+        with st.container(key="donutcard"):
+            st.markdown('<div class="donut-title">Եկամտի 100%-ի բաշխումը</div>', unsafe_allow_html=True)
+            U.show(U.revenue_donut(cur))
+            U.donut_legend(cur)
+    with s_col:
+        U.profit_simulator(cur)
 
     U.heading("Գործառնական և արդյունավետության ցուցանիշներ", "ինչպես է հաշվարկվում՝ յուրաքանչյուր քարտի ներքևում")
     U.ops_metrics(cur, prev)
