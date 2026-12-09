@@ -137,31 +137,56 @@ elif nav == U.NAV_DRILL:
     U.scroll_to_top("drill-top")
     st.button("← Վերադառնալ ընդհանուր ակնարկին", key="back_overview", type="tertiary",
               on_click=U.go_nav, args=(U.NAV_OVERVIEW,))
-    options = [s for s in C.SECTIONS if abs(cur.get(s, 0)) > 0 or s in C.CARD_SECTIONS]
+    sections = [s for s in C.SECTIONS if abs(cur.get(s, 0)) > 0 or s in C.CARD_SECTIONS]
+    options = list(M.METRIC_DRILLS) + sections
+
+    def _fmt_option(k: str) -> str:
+        if k in M.METRIC_DRILLS:
+            title, icon, *_ = M.METRIC_DRILLS[k]
+            return f"{icon} {title}"
+        return f"{C.SECTIONS[k]['icon']} {k}. {C.SECTIONS[k]['label']}"
+
     if st.session_state.get("section") not in options:
         st.session_state["section"] = "4"
-    section = st.selectbox("Բաժին", options, key="section",
-                           format_func=lambda s: f"{C.SECTIONS[s]['icon']} {s}. {C.SECTIONS[s]['label']}")
-    U.drill_header(section, cur, prev, sel.label + (f" · համեմատ. {sel.cmp_label}" if sel.cmp_label else ""))
-    df = M.section_breakdown(data, brand, section, sel.yms, sel.cmp_yms)
-    accent = U.SECTION_ACCENTS[section]
-    c1, c2 = st.columns([1, 1], gap="medium")
-    with c1:
-        if not df.empty:
-            U.show(U.drill_bar(df[df["amount"] != 0], accent))
-    with c2:
-        trend_yms = sel.yms if sel.is_range else P.year_months(data, brand, sel.year)
-        U.show(U.drill_trend(data, brand, section, trend_yms, accent))
-    U.heading("Ենթահոդվածներ", "բաժնի կառուցվածքը և փոփոխությունը")
-    U.drill_table(df, section, prev is not None)
-    if section == "3":
-        st.caption("Բաժին 3-ը ընթերցվում է անմիջապես աղյուսակից։ Չայնաթաուն՝ 3 = 3.1 − 3.2 (ճշգրտում), "
-                   "Նանի՝ 3 = 3.1 + այլ եկամուտների ինքնարժեք։")
-    related = [a for a in M.alerts(data, brand, sel.yms, sel.cmp_yms)
-               if a.get("code", "").split(".")[0] == section]
-    if related:
-        U.heading("Ազդանշաններ այս բաժնում")
-        U.alerts_panel(related)
+    section = st.selectbox("Բաժին / ցուցանիշ", options, key="section", format_func=_fmt_option)
+    period_txt = sel.label + (f" · համեմատ. {sel.cmp_label}" if sel.cmp_label else "")
+    n_months = max(cur.get("_n", 1), 1)
+    trend_yms = sel.yms if sel.is_range else P.year_months(data, brand, sel.year)
+
+    if section in M.METRIC_DRILLS:
+        _, _, accent, _, base = M.METRIC_DRILLS[section]
+        U.metric_header(section, cur, prev, period_txt)
+        df = M.metric_breakdown(data, brand, section, sel.yms, sel.cmp_yms)
+        c1, c2 = st.columns([1, 1], gap="medium")
+        with c1:
+            if section == "NET":
+                U.show(U.waterfall(cur, brand))
+            else:
+                U.cost_drivers(df, accent, "Բաղադրիչներ")
+        with c2:
+            U.show(U.drill_trend(data, brand, section, trend_yms, accent))
+        U.heading("Բաղադրիչներ", "սեղմեք բաժնի քարտին՝ նրա մանրամասների համար")
+        U.metric_component_cards(df, n_months, accent, base)
+    else:
+        U.drill_header(section, cur, prev, period_txt)
+        df = M.section_breakdown(data, brand, section, sel.yms, sel.cmp_yms)
+        accent = U.SECTION_ACCENTS[section]
+        c1, c2 = st.columns([1, 1], gap="medium")
+        with c1:
+            U.cost_drivers(df, accent, "Եկամտի աղբյուրներ" if C.SECTIONS[section]["kind"] == "rev"
+                           else "Ծախսերի շարժիչ ուժերը")
+        with c2:
+            U.show(U.drill_trend(data, brand, section, trend_yms, accent))
+        U.heading("Ենթահոդվածներ", "բաժնի կառուցվածքը և փոփոխությունը")
+        U.subitem_cards(df, section, n_months, accent)
+        if section == "3":
+            st.caption("Բաժին 3-ը ընթերցվում է անմիջապես աղյուսակից։ Չայնաթաուն՝ 3 = 3.1 − 3.2 (ճշգրտում), "
+                       "Նանի՝ 3 = 3.1 + այլ եկամուտների ինքնարժեք։")
+        related = [a for a in M.alerts(data, brand, sel.yms, sel.cmp_yms)
+                   if a.get("code", "").split(".")[0] == section]
+        if related:
+            U.heading("Ազդանշաններ այս բաժնում")
+            U.alerts_panel(related)
 
 # ---------------------------------------------------------------------------
 # 3. Monthly trends & brand comparison
