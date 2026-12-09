@@ -199,7 +199,8 @@ DERIVED_LABELS = {
     "EBITDA_PCT": "EBITDA Շահույթ (%-ով)",
     "EBIT": "EBIT (դրամով)",
     "EBT": "EBT (դրամով)",
-    "TOTEXP": "Ընդամենը Ծախսային մասով",
+    "TOTEXP": "Ընդամենը Ծախսային մասով (Բաժին 4–11, առանց նյութածախսի)",
+    "ALLCOST": "Ընդամենը բոլոր ծախսերը (COGS + Բաժին 4–11)",
     "NET": "Շահույթ/Վնաս",
     "NET_PCT": "Շահութաբերությունը",
     "PRIME": "Առաջնային ինքնարժեք (Prime Cost)",
@@ -230,6 +231,7 @@ STATEMENT_ORDER = (
        ("EBT", "total"),
        ("11", "section"), ("11.1", "item"), ("11.2", "item"), ("11.3", "item"),
        ("TOTEXP", "total"),
+       ("ALLCOST", "total"),
        ("NET", "total"), ("NET_PCT", "ratio")]
 )
 
