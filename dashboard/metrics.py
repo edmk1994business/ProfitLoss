@@ -99,6 +99,7 @@ def derive(raw: dict) -> dict:
     p["COGS_PCT"] = _safe_div(s["3"], rev)
     p["LABOR_PCT"] = _safe_div(s["5"], rev)
     p["TOTEXP_PCT"] = _safe_div(p["TOTEXP"], rev)
+    p["TAX_PCT"] = _safe_div(s["11"], rev)
     return p
 
 
