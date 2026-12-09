@@ -77,6 +77,16 @@ header {visibility: hidden;}
 [data-testid="stHeader"] {display: none !important;}
 [data-testid="stToolbar"] {display: none !important;}
 .viewerBadge_container__1s52n, .stAppViewerFooter {display: none !important;}
+#MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"],
+[data-testid="stStatusWidget"], .stAppDeployButton, [data-testid="stAppDeployButton"],
+[data-testid="manage-app-button"], .viewerBadge_container__1s52n, .viewerBadge_link__qRIco,
+.stAppViewerFooter, div[class*="viewerBadge"], a[class*="viewerBadge"], div[class*="StatusWidget"],
+div[class*="_profileContainer"], div[class*="_profilePreview"], a[href*="streamlit.io/cloud"],
+iframe[title="streamlit_app_badge"] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
 div[class*="stAppToolbar"],
 div[data-testid="stDecoration"],
 [data-testid="stStatusWidget"] {
@@ -165,7 +175,7 @@ div.st-key-nav button {{ padding: 6px 14px !important; font-weight:600; }}
 .pills {{ display:inline-flex; gap:4px; flex-wrap:wrap; justify-content:flex-end; }}
 .pill {{ display:inline-flex; align-items:center; border-radius:999px; padding: 2px 7px; font-size:.72rem; font-weight:500;
   white-space:nowrap; line-height:1.35; border:1px solid transparent; }}
-.pill.pct {{ background: var(--soft); color: var(--brand-dark); font-weight:600; }}
+.pill.pct {{ background:#F1F5F9; color:#475569; border:1px solid #E2E8F0; font-weight:600; font-size:.75rem; }}
 .pill.good {{ background:#ECFDF5; color:#15803D; border-color:#BBF7D0; }}
 .pill.bad {{ background:#FEF2F2; color:#B91C1C; border-color:#FECACA; }}
 .pill.flat {{ background:#F8FAFC; color: var(--muted); border-color:#E2E8F0; }}
@@ -180,7 +190,21 @@ div.st-key-nav button {{ padding: 6px 14px !important; font-weight:600; }}
 .kpi.hero {{ background: linear-gradient(135deg, var(--soft) 0%, #FFFFFF 75%); border: 1.5px solid var(--brand); }}
 .kpi.hero::before {{ width:5px; }}
 .kpi.hero .lbl {{ color: var(--brand-dark); }}
-.kpi.hero .val {{ font-size: 1.6rem; color: var(--brand-dark); }}
+.kpi.hero .val {{ font-size: 1.6rem; color: #0F172A; }}
+.cap {{ font-size:.7rem; color:#94A3B8; margin-top:-2px; }}
+div.st-key-grid_kpi > div[data-testid="stLayoutWrapper"]:has(.kpi.net) {{ flex-basis: 100% !important; }}
+.kpi.net .val {{ font-size: 1.9rem; }}
+
+/* ---------- top control bar ---------- */
+div.st-key-topbar {{ background:#FFFFFF; border:1px solid var(--line); border-radius:14px; padding:8px 10px;
+  margin: -4px 0 8px; align-items:center !important; gap: 8px !important; box-shadow: 0 1px 2px rgba(15,23,42,.04); }}
+div.st-key-topbar div[data-testid="stButtonGroup"] > div {{ gap:4px; flex-wrap: wrap; }}
+div.st-key-tb_period button {{ border-radius:999px !important; border:1px solid var(--brand) !important; color: var(--brand-dark) !important;
+  background: var(--soft) !important; font-weight:600; }}
+div.st-key-tb_period button p {{ color: var(--brand-dark) !important; }}
+div.st-key-tb_refresh button {{ border-radius:999px !important; min-width: 40px; }}
+div.st-key-period_panel {{ background:#FFFFFF; border:1px solid var(--brand); border-radius:14px; padding: 12px 14px 4px;
+  margin-bottom: 10px; box-shadow: 0 10px 26px -18px var(--brand); }}
 
 /* net result spotlight (KPI + ending section card) */
 .kpi.net, .sec.net {{ --net-ink:#047857; --net-line:#34D399; border: 2px solid var(--net-line);
@@ -335,7 +359,7 @@ def sidebar_card(n: int, title: str, title_en: str = ""):
 def masthead(brand: str, period: str, cmp_label: str, cmp_short: str, loaded_at: str) -> None:
     b = C.BRANDS[brand]
     logos = "".join(f'<img src="{u}" alt="logo"/>' for u in brand_logos(brand))
-    chips = [f"📅 {esc(period)}"]
+    chips = []
     if cmp_label:
         chips.append(f"⇄ {esc(cmp_short)}: {esc(cmp_label)}")
     if loaded_at:
@@ -430,14 +454,17 @@ def card_grid(key: str):
 # ---------------------------------------------------------------------------
 # key, label, pct-key, click target ("sec:<n>" or "nav:<view>"), accent, variant
 KPIS = [
-    ("REV", "Ընդամենը Եկամուտ", None, "sec:1", "var(--brand)", "hero"),
-    ("3", "Նյութածախս (COGS)", "COGS_PCT", "sec:3", "#F59E0B", ""),
-    ("5", "Անձնակազմի ծախսեր", "LABOR_PCT", "sec:5", "#7C3AED", ""),
-    ("PRIME", "Առաջնային ինքնարժեք / Prime Cost", "PRIME_PCT", "sec:5", "#EA580C", "prime"),
-    ("GP", "Համախառն Շահույթ", "GP_PCT", "sec:3", "#0E9F6E", ""),
-    ("EBITDA", "EBITDA", "EBITDA_PCT", "sec:4", "#2563EB", ""),
-    ("TOTEXP", "Ընդամենը Ծախսեր", "TOTEXP_PCT", "sec:4", "#DC2626", ""),
-    ("NET", "Զուտ Շահույթ / Վնաս", "NET_PCT", "nav:" + NAV_TRENDS, "", "net"),
+    ("REV", "Ընդամենը Եկամուտ", None, "sec:1", "var(--brand)", "hero", ""),
+    ("3", "Նյութածախս (COGS)", "COGS_PCT", "sec:3", "#F59E0B", "", ""),
+    ("5", "Անձնակազմի ծախսեր", "LABOR_PCT", "sec:5", "#7C3AED", "", ""),
+    ("PRIME", "Առաջնային ինքնարժեք / Prime Cost", "PRIME_PCT", "sec:5", "#EA580C", "prime", ""),
+    ("GP", "Համախառն Շահույթ", "GP_PCT", "sec:3", "#0E9F6E", "", ""),
+    ("EBITDA", "EBITDA", "EBITDA_PCT", "sec:4", "#2563EB", "", ""),
+    ("TOTEXP", "Գործառնական և այլ ծախսեր", "TOTEXP_PCT", "sec:4", "#DC2626", "",
+     "Բաժին 4–11 · առանց նյութածախսի (COGS)"),
+    ("ALLCOST", "Ընդամենը բոլոր ծախսերը", "ALLCOST_PCT", "nav:" + NAV_STATEMENT, "#7F1D1D", "",
+     "COGS + Բաժին 4–11 · Եկամուտ − Զուտ շահույթ"),
+    ("NET", "Զուտ Շահույթ / Վնաս", "NET_PCT", "nav:" + NAV_TRENDS, "", "net", ""),
 ]
 
 
@@ -449,7 +476,7 @@ def _foot(key, value, prev_value, note="") -> str:
     return f'<div class="foot">{left}{delta_pill(key, value, prev_value)}</div>'
 
 
-def kpi_card_html(key, label, value, pct_value, prev_value, accent, variant="", note="") -> str:
+def kpi_card_html(key, label, value, pct_value, prev_value, accent, variant="", note="", caption="") -> str:
     neg = " neg" if value is not None and value < 0 else ""
     cls = "kpi"
     tag = ""
@@ -472,6 +499,7 @@ def kpi_card_html(key, label, value, pct_value, prev_value, accent, variant="", 
     style = f' style="--accent:{accent}"' if accent else ""
     return (f'<div class="{cls}"{style}>{tag}'
             f'<div class="lbl"><span>{esc(label)}</span><span class="pills">{pill}</span></div>'
+            f'{"<div class=cap>" + esc(caption) + "</div>" if caption else ""}'
             f'<div class="val{neg}">{fmt_amd(value)}</div>'
             f'{"<div class=bench>" + bench + "</div>" if bench else ""}'
             f'{_foot(key, value, prev_value, note)}'
@@ -486,11 +514,11 @@ def _click_target(target: str):
 def kpi_grid(cur: dict, prev: dict | None) -> None:
     n = max(cur.get("_n", 1), 1)
     with card_grid("kpi"):
-        for key, label, pkey, target, accent, variant in KPIS:
+        for key, label, pkey, target, accent, variant, caption in KPIS:
             value = cur.get(key, 0.0)
             pv = prev.get(key) if prev else None
             note = f"Միջինը՝ {fmt_short(value / n)} / ամիս" if n > 1 else ""
-            html_ = kpi_card_html(key, label, value, cur.get(pkey) if pkey else None, pv, accent, variant, note)
+            html_ = kpi_card_html(key, label, value, cur.get(pkey) if pkey else None, pv, accent, variant, note, caption)
             fn, args = _click_target(target)
             clickable(f"kpi_{key}", html_, fn, args)
 
