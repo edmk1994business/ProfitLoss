@@ -322,6 +322,54 @@ table.pl td.pc {{ color: var(--muted); font-size:.78rem; }}
 .stDownloadButton button {{ background: var(--brand) !important; color:#fff !important; border:none !important; border-radius: 10px !important; }}
 .stDownloadButton button p {{ color:#fff !important; }}
 div[data-testid="stElementContainer"]:has(iframe[height="0"]) {{ display:none; }}
+/* ---------- donut, simulator, spotlight ---------- */
+div.st-key-donutcard, div.st-key-simcard {{ background:#FFFFFF; border:1px solid var(--line); border-radius: var(--radius);
+  padding: 12px 14px; box-shadow: 0 1px 3px rgba(15,23,42,.05); height:100%; }}
+.donut-title, .sim-title {{ font-weight:800; color: var(--ink); font-size:1rem; }}
+.sim-title span {{ font-weight:500; color: var(--muted); font-size:.85rem; }}
+.legend-strip {{ display:flex; flex-wrap:wrap; gap:6px 12px; font-size:.75rem; color:#334155; margin-top:-6px; }}
+.legend-strip .lg {{ display:inline-flex; align-items:center; gap:5px; }}
+.legend-strip i {{ width:10px; height:10px; border-radius:3px; display:inline-block; }}
+.sim-result {{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:8px; background: var(--soft);
+  border-radius: 12px; padding: 10px 12px; margin-top: 4px; }}
+.sim-result .k {{ font-size:.7rem; color: var(--muted); line-height:1.25; }}
+.sim-result .v {{ font-size:1.05rem; font-weight:800; color: var(--ink); margin-top:2px; white-space:nowrap; }}
+.sim-result .v.neg {{ color: var(--bad); }}
+.sim-result .v.diff.good {{ color:#15803D; }}
+.sim-result .v.diff.bad {{ color:#B91C1C; }}
+.sim-note {{ font-size:.7rem; color:#94A3B8; margin-top:6px; }}
+@media (max-width: 560px) {{ .sim-result {{ grid-template-columns: 1fr 1fr; }} .sim-result > div:last-child {{ grid-column: 1 / -1; }} }}
+div.st-key-spotlight button {{ border-radius:999px !important; background: #FFF7ED !important; border:1px solid #FDBA74 !important;
+  color:#9A3412 !important; padding: 4px 14px !important; min-height: 0 !important; box-shadow: 0 4px 14px -10px #EA580C;
+  transition: transform .22s cubic-bezier(0.34,1.56,0.64,1), box-shadow .22s ease; text-align:left; }}
+div.st-key-spotlight button p {{ color:#9A3412 !important; font-size:.85rem; font-weight:600; white-space: normal; }}
+div.st-key-spotlight button:hover {{ transform: translateY(-2px); box-shadow: 0 10px 20px -12px #EA580C; }}
+
+/* ---------- tactile spring micro-interactions ---------- */
+div[class*="st-key-click_"] .kpi, div[class*="st-key-click_"] .sec {{
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease !important; }}
+div[class*="st-key-click_"]:hover .kpi, div[class*="st-key-click_"]:hover .sec {{
+  transform: translateY(-3px) scale(1.012); box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08); }}
+div[class*="st-key-click_"]:active .kpi, div[class*="st-key-click_"]:active .sec {{ transform: scale(0.985); }}
+
+/* ---------- compact 2-column phone grid ---------- */
+@media (max-width: 560px) {{
+  div.st-key-grid_kpi > div[data-testid="stLayoutWrapper"],
+  div.st-key-grid_sec > div[data-testid="stLayoutWrapper"] {{ flex: 1 1 calc(50% - 8px) !important; min-width: 0 !important; }}
+  div.st-key-grid_kpi, div.st-key-grid_sec {{ gap: 8px !important; }}
+  div.st-key-grid_kpi > div[data-testid="stLayoutWrapper"]:has(.kpi.net),
+  div.st-key-grid_sec > div[data-testid="stLayoutWrapper"]:has(.sec.net) {{ flex-basis: 100% !important; }}
+  div[class*="st-key-grid_"] .kpi, div[class*="st-key-grid_"] .sec {{ padding: 10px 10px 6px; border-radius: 12px; }}
+  div[class*="st-key-grid_"] .kpi .val, div[class*="st-key-grid_"] .sec .val {{ font-size: .98rem !important; white-space: normal; word-break: break-word; }}
+  div[class*="st-key-grid_"] .kpi.net .val, div[class*="st-key-grid_"] .sec.net .val {{ font-size: 1.35rem !important; }}
+  div[class*="st-key-grid_"] .lbl {{ font-size: .72rem; flex-direction: column; align-items: flex-start; gap: 3px; }}
+  div[class*="st-key-grid_"] .pills {{ justify-content: flex-start; }}
+  div[class*="st-key-grid_"] .foot {{ flex-direction: column; align-items: flex-start; gap: 3px; }}
+  div[class*="st-key-grid_"] .prev, div[class*="st-key-grid_"] .cap {{ font-size: .66rem; white-space: normal; }}
+  div[class*="st-key-grid_"] .hint {{ display:none; }}
+  .goal-tag {{ font-size:.6rem; padding: 2px 8px; }}
+}}
+
 """
     st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 
@@ -928,3 +976,92 @@ def statement_xlsx(frame: pd.DataFrame, periods: list[str], brand: str, period_l
         ws.set_landscape()
         ws.fit_to_pages(1, 0)
     return buf.getvalue()
+
+
+# ---------------------------------------------------------------------------
+# Overview: revenue donut, profit simulator, spotlight pill
+# ---------------------------------------------------------------------------
+def _compact(x: float) -> str:
+    a = abs(x)
+    if a >= 1e9:
+        return f"{x / 1e9:.2f}B ֏"
+    if a >= 1e6:
+        return f"{x / 1e6:.2f}M ֏"
+    if a >= 1e3:
+        return f"{x / 1e3:.0f}K ֏"
+    return f"{x:,.0f} ֏"
+
+
+def revenue_donut(cur: dict) -> go.Figure:
+    slices = M.revenue_distribution(cur)
+    fig = go.Figure(go.Pie(
+        labels=[s["label"] for s in slices], values=[s["amount"] for s in slices],
+        marker=dict(colors=[s["color"] for s in slices], line=dict(color="#FFFFFF", width=2)),
+        hole=0.62, sort=False, direction="clockwise",
+        # % of total revenue (not % of the pie, which differs when there is a loss)
+        texttemplate=[fmt_pct(s["pct"]) for s in slices], textinfo="text", textposition="outside",
+        textfont=dict(size=11), insidetextorientation="horizontal",
+        customdata=[[fmt_amd(s["amount"]), fmt_pct(s["pct"])] for s in slices],
+        hovertemplate="<b>%{label}</b><br>%{customdata[0]}<br>%{customdata[1]} ընդամենը եկամտից<extra></extra>",
+    ))
+    sub = "ԸՆԴԱՄԵՆԸ ԵԿԱՄՈՒՏ"
+    if cur.get("NET", 0) < 0:
+        sub += f"<br><span style='color:{C.NEGATIVE}'>Վնաս {_compact(cur['NET'])}</span>"
+    fig.add_annotation(text=f"<b style='font-size:20px'>{_compact(cur['REV'])}</b><br>"
+                            f"<span style='font-size:10px;color:#64748B'>{sub}</span>",
+                       x=0.5, y=0.5, showarrow=False, font=dict(color=C.TEXT))
+    fig.update_layout(height=360, margin=dict(l=40, r=40, t=30, b=30), showlegend=False,
+                      paper_bgcolor="rgba(0,0,0,0)", separators=".,",
+                      font=dict(family="Inter, 'Noto Sans Armenian', sans-serif", color=C.TEXT),
+                      uniformtext=dict(minsize=9, mode="hide"))
+    return fig
+
+
+def donut_legend(cur: dict) -> None:
+    items = "".join(
+        f'<span class="lg"><i style="background:{s["color"]}"></i>{esc(s["label"])} <b>{fmt_pct(s["pct"])}</b></span>'
+        for s in M.revenue_distribution(cur))
+    st.markdown(f'<div class="legend-strip">{items}</div>', unsafe_allow_html=True)
+
+
+SIM_KEYS = ("sim_rev", "sim_cogs", "sim_labor")
+
+
+def _sim_reset() -> None:
+    for k in SIM_KEYS:
+        st.session_state[k] = 0.0
+
+
+def profit_simulator(cur: dict) -> None:
+    with st.container(key="simcard"):
+        st.markdown('<div class="sim-title">🎯 Շահույթի արագ սիմուլյատոր <span>(Ի՞նչ կլինի, եթե...)</span></div>',
+                    unsafe_allow_html=True)
+        for k in SIM_KEYS:
+            st.session_state.setdefault(k, 0.0)
+        r = st.slider("Եկամտի փոփոխություն (%)", -20.0, 30.0, step=1.0, key="sim_rev", format="%+.0f%%")
+        c = st.slider("Նյութածախսի (COGS) փոփոխություն (%)", -10.0, 10.0, step=0.5, key="sim_cogs", format="%+.1f%%")
+        l = st.slider("Անձնակազմի ծախսերի փոփոխություն (%)", -10.0, 10.0, step=0.5, key="sim_labor", format="%+.1f%%")
+        sim = M.simulate(cur, r / 100, c / 100, l / 100)
+        d = sim["diff"]
+        cls = "good" if d > 0.5 else ("bad" if d < -0.5 else "flat")
+        neg = " neg" if sim["net"] < 0 else ""
+        st.markdown(
+            f'<div class="sim-result"><div><div class="k">Նոր կանխատեսվող զուտ շահույթ</div>'
+            f'<div class="v{neg}">{fmt_amd(sim["net"])}</div></div>'
+            f'<div><div class="k">Նոր շահութաբերություն</div><div class="v">{fmt_pct(sim["net_pct"])}</div></div>'
+            f'<div><div class="k">Տարբերությունը փաստացիի համեմատ</div>'
+            f'<div class="v diff {cls}">{fmt_amd(d, sign=True)}</div></div></div>'
+            f'<div class="sim-note">Նյութածախսը և վաճառքից կախված ծախսերը (առաքում, POS, փաթեթավորում, '
+            f'շրջանառության հարկ) փոխվում են եկամտի հետ, մյուս ծախսերը մնում են հաստատուն։</div>',
+            unsafe_allow_html=True)
+        st.button("↺ Վերականգնել (0%)", key="sim_reset", on_click=_sim_reset, type="tertiary")
+
+
+def spotlight_pill(cur: dict, prev: dict | None) -> None:
+    hit = M.spotlight(cur, prev)
+    if not hit:
+        return
+    s = hit["section"]
+    label = (f"⚡ Ուշադրություն․ {s}. {C.SECTIONS[s]['short']} աճել է +{hit['rel'] * 100:.1f}%-ով "
+             f"({fmt_short(hit['prev'])} → {fmt_short(hit['cur'])}) ↗")
+    st.button(label, key="spotlight", on_click=go_section, args=(s,))
